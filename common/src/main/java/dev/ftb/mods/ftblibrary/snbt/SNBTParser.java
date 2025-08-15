@@ -83,7 +83,7 @@ class SNBTParser {
     private Tag readTag(char first) {
         switch (first) {
             case '{':
-                return readCompound();
+                return readCompound().asCompoundTag();
             case '[':
                 return readCollection();
             case '"':

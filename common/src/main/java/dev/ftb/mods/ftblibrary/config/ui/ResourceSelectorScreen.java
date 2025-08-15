@@ -320,7 +320,7 @@ public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen
             var panel = new EditMultilineStringConfigOverlay(ResourceSelectorScreen.this, config, accepted -> {
                 if (accepted) {
                     try {
-                        selectedStack.applyComponentsTag(SNBT.readLines(List.of(config.getValue())));
+                        selectedStack.applyComponentsTag(SNBT.readLines(List.of(config.getValue())).asCompoundTag());
                     } catch (SNBTSyntaxException e) {
                         SimpleToast.error(Component.translatable("ftblibrary.gui.error"), Component.literal(e.getMessage()));
                     }

@@ -49,7 +49,7 @@ public class EnumValue<T> extends BaseValue<T> {
             return;
         }
 
-        set(nameMap.get(value.get()));
+        set(nameMap.get(value));
     }
 
     @Override

@@ -26,7 +26,16 @@ public class IntArrayValue extends BaseValue<int[]> {
 
     @Override
     public void read(SNBTCompoundTag tag) {
-        set(tag.getIntArray(key).orElse(defaultValue));
+        int[] array = tag.getIntArray(key);
+        if (array.length == 0 && tag.contains(key)) {
+            // Use the value from tag if it exists
+            set(array);
+        } else if (!tag.contains(key)) {
+            // Use default value if key doesn't exist
+            set(defaultValue);
+        } else {
+            set(array);
+        }
     }
 
     @Override

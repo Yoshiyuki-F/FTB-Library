@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 
-public class SNBTCompoundTag extends Tag {
+public class SNBTCompoundTag {
     boolean singleLine;
     private HashMap<String, SNBTTagProperties> properties;
     private final CompoundTag internalTag;
@@ -137,24 +137,8 @@ public class SNBTCompoundTag extends Tag {
         put(key, EndTag.INSTANCE);
     }
 
-    // Tag implementation methods
-    @Override
-    public void write(java.io.DataOutput dataOutput) throws java.io.IOException {
-        internalTag.write(dataOutput);
-    }
-
-    @Override
-    public void read(java.io.DataInput dataInput, int depth, net.minecraft.nbt.NbtAccounter nbtAccounter) throws java.io.IOException {
-        internalTag.read(dataInput, depth, nbtAccounter);
-    }
-
-    @Override
-    public byte getId() {
-        return internalTag.getId();
-    }
-
-    @Override
-    public Tag copy() {
+    // Basic object methods
+    public SNBTCompoundTag copy() {
         SNBTCompoundTag copy = new SNBTCompoundTag(internalTag);
         copy.singleLine = this.singleLine;
         if (this.properties != null) {
@@ -187,7 +171,15 @@ public class SNBTCompoundTag extends Tag {
 
     // Delegation methods for CompoundTag functionality
     public void put(String key, Tag tag) {
-        internalTag.put(key, tag);
+        if (tag instanceof SNBTCompoundTag snbtTag) {
+            internalTag.put(key, snbtTag.asCompoundTag());
+        } else {
+            internalTag.put(key, tag);
+        }
+    }
+
+    public void put(String key, SNBTCompoundTag tag) {
+        internalTag.put(key, tag.asCompoundTag());
     }
 
     public Tag get(String key) {
@@ -251,47 +243,47 @@ public class SNBTCompoundTag extends Tag {
     }
 
     public byte getByte(String key) {
-        return internalTag.getByte(key);
+        return internalTag.getByte(key).orElse((byte) 0);
     }
 
     public short getShort(String key) {
-        return internalTag.getShort(key);
+        return internalTag.getShort(key).orElse((short) 0);
     }
 
     public int getInt(String key) {
-        return internalTag.getInt(key);
+        return internalTag.getInt(key).orElse(0);
     }
 
     public long getLong(String key) {
-        return internalTag.getLong(key);
+        return internalTag.getLong(key).orElse(0L);
     }
 
     public float getFloat(String key) {
-        return internalTag.getFloat(key);
+        return internalTag.getFloat(key).orElse(0.0f);
     }
 
     public double getDouble(String key) {
-        return internalTag.getDouble(key);
+        return internalTag.getDouble(key).orElse(0.0);
     }
 
     public String getString(String key) {
-        return internalTag.getString(key);
+        return internalTag.getString(key).orElse("");
     }
 
     public byte[] getByteArray(String key) {
-        return internalTag.getByteArray(key);
+        return internalTag.getByteArray(key).orElse(new byte[0]);
     }
 
     public int[] getIntArray(String key) {
-        return internalTag.getIntArray(key);
+        return internalTag.getIntArray(key).orElse(new int[0]);
     }
 
     public long[] getLongArray(String key) {
-        return internalTag.getLongArray(key);
+        return internalTag.getLongArray(key).orElse(new long[0]);
     }
 
     public boolean getBoolean(String key) {
-        return internalTag.getBoolean(key);
+        return internalTag.getBoolean(key).orElse(false);
     }
 
     public void remove(String key) {
@@ -304,6 +296,27 @@ public class SNBTCompoundTag extends Tag {
 
     public CompoundTag asCompoundTag() {
         return internalTag;
+    }
+
+    // "OrElse" methods for compatibility with existing code
+    public boolean getBooleanOr(String key, boolean defaultValue) {
+        return internalTag.getBoolean(key).orElse(defaultValue);
+    }
+
+    public int getIntOr(String key, int defaultValue) {
+        return internalTag.getInt(key).orElse(defaultValue);
+    }
+
+    public long getLongOr(String key, long defaultValue) {
+        return internalTag.getLong(key).orElse(defaultValue);
+    }
+
+    public double getDoubleOr(String key, double defaultValue) {
+        return internalTag.getDouble(key).orElse(defaultValue);
+    }
+
+    public String getStringOr(String key, String defaultValue) {
+        return internalTag.getString(key).orElse(defaultValue);
     }
 
     @SuppressWarnings("unchecked")

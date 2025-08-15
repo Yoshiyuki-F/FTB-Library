@@ -46,7 +46,8 @@ public class SNBT {
     public static List<String> writeLines(CompoundTag nbt) {
         var builder = new SNBTBuilder();
 
-        var rootProperties = nbt instanceof SNBTCompoundTag ? ((SNBTCompoundTag) nbt).getProperties("") : SNBTTagProperties.DEFAULT;
+        // CompoundTag doesn't have SNBT properties, use defaults
+        var rootProperties = SNBTTagProperties.DEFAULT;
 
         if (!rootProperties.comment.isEmpty()) {
             for (var s : rootProperties.comment.split("\n")) {
@@ -58,7 +59,7 @@ public class SNBT {
             builder.println();
         }
 
-        append(builder, nbt);
+        appendCompound(builder, nbt);
         builder.println();
         return builder.lines;
     }
@@ -78,7 +79,7 @@ public class SNBT {
             builder.println();
         }
 
-        append(builder, nbt);
+        appendCompound(builder, nbt);
         builder.println();
         return builder.lines;
     }
@@ -124,16 +125,16 @@ public class SNBT {
     }
 
     private static void appendCompound(SNBTBuilder builder, CompoundTag compound) {
-        var snbtCompoundTag = compound instanceof SNBTCompoundTag s ? s : null;
+        // This is for regular CompoundTag without SNBT features
+        CompoundTag snbtCompoundTag = null;
 
         if (compound.isEmpty()) {
             builder.print("{ }");
             return;
         }
 
-        if (snbtCompoundTag != null && snbtCompoundTag.singleLine) {
-            builder.singleLine++;
-        }
+        // Regular CompoundTag doesn't have singleLine property
+        // No need to increment singleLine counter
 
         var singleLine = builder.singleLine > 0;
 
@@ -151,7 +152,7 @@ public class SNBT {
         Collection<String> keys = shouldSortKeysOnWrite ? compound.keySet().stream().sorted().toList() : compound.keySet();
         for (var key : keys) {
             index++;
-            var properties = snbtCompoundTag == null ? SNBTTagProperties.DEFAULT : snbtCompoundTag.getProperties(key);
+            var properties = SNBTTagProperties.DEFAULT; // Regular CompoundTag has no special properties
 
             if (!properties.comment.isEmpty()) {
                 if (singleLine) {
@@ -208,9 +209,8 @@ public class SNBT {
 
         builder.print("}");
 
-        if (snbtCompoundTag != null && snbtCompoundTag.singleLine) {
-            builder.singleLine--;
-        }
+        // Regular CompoundTag doesn't have singleLine property
+        // No need to decrement singleLine counter
     }
 
     private static void appendCompound(SNBTBuilder builder, SNBTCompoundTag snbtCompoundTag) {

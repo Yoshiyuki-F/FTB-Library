@@ -22,7 +22,9 @@ public record SyncConfigFromServerPacket(String configName, CompoundTag config) 
     );
 
     public static SyncConfigFromServerPacket create(SNBTConfig config) {
-        return new SyncConfigFromServerPacket(config.getKey(), Util.make(new SNBTCompoundTag(), config::write));
+        var snbtTag = new SNBTCompoundTag();
+        config.write(snbtTag);
+        return new SyncConfigFromServerPacket(config.getKey(), snbtTag.asCompoundTag());
     }
 
     @Override

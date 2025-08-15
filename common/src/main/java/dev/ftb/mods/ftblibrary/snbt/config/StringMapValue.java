@@ -30,7 +30,7 @@ public class StringMapValue extends BaseValue<Map<String, String>> {
 
         SNBTCompoundTag compound = tag.getAsSnbtComponent(key);
         for (String key : compound.keySet()) {
-            map.put(key, compound.getString(key).orElseThrow());
+            map.put(key, compound.getString(key));
         }
 
         set(map);
