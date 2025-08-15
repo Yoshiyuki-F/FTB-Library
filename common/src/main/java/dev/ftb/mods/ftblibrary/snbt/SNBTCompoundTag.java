@@ -9,12 +9,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 
-public class SNBTCompoundTag extends CompoundTag {
+public class SNBTCompoundTag extends Tag {
     boolean singleLine;
     private HashMap<String, SNBTTagProperties> properties;
+    private final CompoundTag internalTag;
 
     public SNBTCompoundTag() {
-        super(new LinkedHashMap<>());
+        this.internalTag = new CompoundTag();
+        singleLine = false;
+    }
+
+    public SNBTCompoundTag(CompoundTag existingTag) {
+        this.internalTag = existingTag.copy();
         singleLine = false;
     }
 
@@ -87,10 +93,9 @@ public class SNBTCompoundTag extends CompoundTag {
         getOrCreateProperties(key).singleLine = true;
     }
 
-    @Override
     public void putBoolean(String key, boolean value) {
         getOrCreateProperties(key).valueType = value ? SNBTTagProperties.TYPE_TRUE : SNBTTagProperties.TYPE_FALSE;
-        super.putBoolean(key, value);
+        internalTag.putBoolean(key, value);
     }
 
     public boolean isBoolean(String key) {
@@ -130,6 +135,175 @@ public class SNBTCompoundTag extends CompoundTag {
 
     public void putNull(String key) {
         put(key, EndTag.INSTANCE);
+    }
+
+    // Tag implementation methods
+    @Override
+    public void write(java.io.DataOutput dataOutput) throws java.io.IOException {
+        internalTag.write(dataOutput);
+    }
+
+    @Override
+    public void read(java.io.DataInput dataInput, int depth, net.minecraft.nbt.NbtAccounter nbtAccounter) throws java.io.IOException {
+        internalTag.read(dataInput, depth, nbtAccounter);
+    }
+
+    @Override
+    public byte getId() {
+        return internalTag.getId();
+    }
+
+    @Override
+    public Tag copy() {
+        SNBTCompoundTag copy = new SNBTCompoundTag(internalTag);
+        copy.singleLine = this.singleLine;
+        if (this.properties != null) {
+            copy.properties = new HashMap<>(this.properties);
+        }
+        return copy;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj instanceof SNBTCompoundTag other) {
+            return internalTag.equals(other.internalTag);
+        }
+        if (obj instanceof CompoundTag other) {
+            return internalTag.equals(other);
+        }
+        return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return internalTag.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return internalTag.toString();
+    }
+
+    // Delegation methods for CompoundTag functionality
+    public void put(String key, Tag tag) {
+        internalTag.put(key, tag);
+    }
+
+    public Tag get(String key) {
+        return internalTag.get(key);
+    }
+
+    public boolean contains(String key) {
+        return internalTag.contains(key);
+    }
+
+    public Set<String> keySet() {
+        return internalTag.keySet();
+    }
+
+    public boolean isEmpty() {
+        return internalTag.isEmpty();
+    }
+
+    public int size() {
+        return internalTag.size();
+    }
+
+    public void putByte(String key, byte value) {
+        internalTag.putByte(key, value);
+    }
+
+    public void putShort(String key, short value) {
+        internalTag.putShort(key, value);
+    }
+
+    public void putInt(String key, int value) {
+        internalTag.putInt(key, value);
+    }
+
+    public void putLong(String key, long value) {
+        internalTag.putLong(key, value);
+    }
+
+    public void putFloat(String key, float value) {
+        internalTag.putFloat(key, value);
+    }
+
+    public void putDouble(String key, double value) {
+        internalTag.putDouble(key, value);
+    }
+
+    public void putString(String key, String value) {
+        internalTag.putString(key, value);
+    }
+
+    public void putByteArray(String key, byte[] value) {
+        internalTag.putByteArray(key, value);
+    }
+
+    public void putIntArray(String key, int[] value) {
+        internalTag.putIntArray(key, value);
+    }
+
+    public void putLongArray(String key, long[] value) {
+        internalTag.putLongArray(key, value);
+    }
+
+    public byte getByte(String key) {
+        return internalTag.getByte(key);
+    }
+
+    public short getShort(String key) {
+        return internalTag.getShort(key);
+    }
+
+    public int getInt(String key) {
+        return internalTag.getInt(key);
+    }
+
+    public long getLong(String key) {
+        return internalTag.getLong(key);
+    }
+
+    public float getFloat(String key) {
+        return internalTag.getFloat(key);
+    }
+
+    public double getDouble(String key) {
+        return internalTag.getDouble(key);
+    }
+
+    public String getString(String key) {
+        return internalTag.getString(key);
+    }
+
+    public byte[] getByteArray(String key) {
+        return internalTag.getByteArray(key);
+    }
+
+    public int[] getIntArray(String key) {
+        return internalTag.getIntArray(key);
+    }
+
+    public long[] getLongArray(String key) {
+        return internalTag.getLongArray(key);
+    }
+
+    public boolean getBoolean(String key) {
+        return internalTag.getBoolean(key);
+    }
+
+    public void remove(String key) {
+        internalTag.remove(key);
+    }
+
+    public java.util.Optional<CompoundTag> getCompound(String key) {
+        return internalTag.getCompound(key);
+    }
+
+    public CompoundTag asCompoundTag() {
+        return internalTag;
     }
 
     @SuppressWarnings("unchecked")

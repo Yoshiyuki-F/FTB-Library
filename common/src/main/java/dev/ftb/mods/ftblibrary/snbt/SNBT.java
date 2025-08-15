@@ -35,10 +35,38 @@ public class SNBT {
         Files.write(path, writeLines(tag));
     }
 
+    public static void tryWrite(Path path, SNBTCompoundTag tag) throws IOException {
+        if (Files.notExists(path.getParent())) {
+            Files.createDirectories(path.getParent());
+        }
+
+        Files.write(path, writeLines(tag));
+    }
+
     public static List<String> writeLines(CompoundTag nbt) {
         var builder = new SNBTBuilder();
 
         var rootProperties = nbt instanceof SNBTCompoundTag ? ((SNBTCompoundTag) nbt).getProperties("") : SNBTTagProperties.DEFAULT;
+
+        if (!rootProperties.comment.isEmpty()) {
+            for (var s : rootProperties.comment.split("\n")) {
+                builder.print("# ");
+                builder.print(s);
+                builder.println();
+            }
+
+            builder.println();
+        }
+
+        append(builder, nbt);
+        builder.println();
+        return builder.lines;
+    }
+
+    public static List<String> writeLines(SNBTCompoundTag nbt) {
+        var builder = new SNBTBuilder();
+
+        var rootProperties = nbt.getProperties("");
 
         if (!rootProperties.comment.isEmpty()) {
             for (var s : rootProperties.comment.split("\n")) {
@@ -80,6 +108,7 @@ public class SNBT {
         switch (nbt) {
             case null -> builder.print("null");
             case EndTag ignoredEndTag -> builder.print("null");
+            case SNBTCompoundTag snbtCompound -> appendCompound(builder, snbtCompound);
             case CompoundTag compound -> appendCompound(builder, compound);
             case CollectionTag collectionTag -> {
                 switch (collectionTag) {
@@ -180,6 +209,94 @@ public class SNBT {
         builder.print("}");
 
         if (snbtCompoundTag != null && snbtCompoundTag.singleLine) {
+            builder.singleLine--;
+        }
+    }
+
+    private static void appendCompound(SNBTBuilder builder, SNBTCompoundTag snbtCompoundTag) {
+        if (snbtCompoundTag.isEmpty()) {
+            builder.print("{ }");
+            return;
+        }
+
+        if (snbtCompoundTag.singleLine) {
+            builder.singleLine++;
+        }
+
+        var singleLine = builder.singleLine > 0;
+
+        builder.print("{");
+
+        if (singleLine) {
+            builder.print(" ");
+        } else {
+            builder.println();
+            builder.push();
+        }
+
+        var index = 0;
+
+        Collection<String> keys = shouldSortKeysOnWrite ? snbtCompoundTag.keySet().stream().sorted().toList() : snbtCompoundTag.keySet();
+        for (var key : keys) {
+            index++;
+            var properties = snbtCompoundTag.getProperties(key);
+
+            if (!properties.comment.isEmpty()) {
+                if (singleLine) {
+                    throw new IllegalStateException("Can't have singleLine enabled and a comment at the same time!");
+                }
+
+                if (index != 1) {
+                    builder.println();
+                }
+
+                for (var s : properties.comment.split("\n")) {
+                    builder.print("# ");
+                    builder.print(s);
+                    builder.println();
+                }
+            }
+
+            builder.print(SNBTUtils.handleEscape(key));
+            builder.print(": ");
+
+            if (properties.valueType == SNBTTagProperties.TYPE_FALSE) {
+                builder.print("false");
+            } else if (properties.valueType == SNBTTagProperties.TYPE_TRUE) {
+                builder.print("true");
+            } else {
+                if (properties.singleLine) {
+                    builder.singleLine++;
+                }
+
+                append(builder, snbtCompoundTag.get(key));
+
+                if (properties.singleLine) {
+                    builder.singleLine--;
+                }
+            }
+
+            if (singleLine && index != snbtCompoundTag.size()) {
+                builder.print(",");
+            }
+
+            if (singleLine) {
+                builder.print(" ");
+            } else {
+                if (index < snbtCompoundTag.size()) {
+                    builder.print(",");
+                }
+                builder.println();
+            }
+        }
+
+        if (!singleLine) {
+            builder.pop();
+        }
+
+        builder.print("}");
+
+        if (snbtCompoundTag.singleLine) {
             builder.singleLine--;
         }
     }
