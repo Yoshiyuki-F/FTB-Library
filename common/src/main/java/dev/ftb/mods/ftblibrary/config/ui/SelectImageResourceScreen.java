@@ -108,9 +108,14 @@ public class SelectImageResourceScreen extends ResourceSelectorScreen<ResourceLo
                 cachedImages = images.stream().sorted().map(res -> {
                     // shorten <mod>:textures/A/B.png to <mod>:A/B
                     ResourceLocation res1 = ResourceLocation.fromNamespaceAndPath(res.getNamespace(), res.getPath().substring(9, res.getPath().length() - 4));
-                    TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(res1);
-                    SpriteContents contents = sprite.contents();
-                    if (contents.name().equals(MissingTextureAtlasSprite.getLocation())) {
+                    try {
+                        TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(res1);
+                        SpriteContents contents = sprite.contents();
+                        if (contents.name().equals(MissingTextureAtlasSprite.getLocation())) {
+                            res1 = res;
+                        }
+                    } catch (Throwable t) {
+                        // If getSprite fails due to runtime mapping issues, use the original resource location
                         res1 = res;
                     }
                     return new SelectableResource.ImageResource(res1);

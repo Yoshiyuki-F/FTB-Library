@@ -30,13 +30,18 @@ public class AtlasSpriteIcon extends Icon implements IResourceIcon {
     @Override
     @Environment(EnvType.CLIENT)
     public void draw(GuiGraphics graphics, int x, int y, int w, int h) {
-        var sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(id);
+        try {
+            var sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(id);
 
-        if (sprite == null) {
+            if (sprite == null) {
+                return;
+            }
+
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h, color.rgba());
+        } catch (Throwable t) {
+            // Handle runtime mapping issues like NoSuchMethodError
             return;
         }
-
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h, color.rgba());
     }
 
     @Override
@@ -62,16 +67,22 @@ public class AtlasSpriteIcon extends Icon implements IResourceIcon {
 
     @Override
     public int getPixelBufferFrameCount() {
-        var sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(id);
-
-        return sprite.contents().getFrameCount();
+        try {
+            var sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(id);
+            return sprite.contents().getFrameCount();
+        } catch (Throwable t) {
+            return 1; // Default frame count
+        }
     }
 
     @Override
     public double aspectRatio() {
-        var sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(id);
-
-        return (double) sprite.contents().width() / (double) sprite.contents().height();
+        try {
+            var sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(id);
+            return (double) sprite.contents().width() / (double) sprite.contents().height();
+        } catch (Throwable t) {
+            return 1.0; // Default square aspect ratio
+        }
     }
 
     @Override
