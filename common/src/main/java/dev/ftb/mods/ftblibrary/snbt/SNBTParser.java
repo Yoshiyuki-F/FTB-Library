@@ -33,7 +33,13 @@ class SNBTParser {
 
     static SNBTCompoundTag read(List<String> lines) {
         var parser = new SNBTParser(lines);
-        return (SNBTCompoundTag) SpecialTag.unwrap(parser.readTag(parser.nextNS()));
+        var tag = SpecialTag.unwrap(parser.readTag(parser.nextNS()));
+        
+        if (tag instanceof CompoundTag compoundTag) {
+            return new SNBTCompoundTag(compoundTag);
+        }
+        
+        throw new SNBTSyntaxException("Expected CompoundTag, got " + (tag != null ? tag.getClass().getSimpleName() : "null"));
     }
 
     private String posString() {
